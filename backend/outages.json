@@ -1,0 +1,6 @@
+{
+  "zone": "Ward-12",
+  "startTime": "2025-12-28T14:00:00",
+  "endTime": "2025-12-28T17:00:00",
+  "affectedUsers": ["USER_101", "USER_205"]
+}
