@@ -1,26 +1,40 @@
+import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 import abi from "./abi.json";
 
-const CONTRACT_ADDRESS = "PASTE_CONTRACT_ADDRESS";
+const contractAddress = "0x0000000000000000000000000000000000000000"; // demo
 
 function App() {
-  async function checkImpact() {
-    await window.ethereum.request({ method: "eth_requestAccounts" });
-    const provider = new ethers.providers.Web3Provider(window.ethereum);
-    const contract = new ethers.Contract(CONTRACT_ADDRESS, abi, provider);
+  const [status, setStatus] = useState("");
 
-    const userHash = ethers.utils.keccak256(
-      ethers.utils.toUtf8Bytes("USER_101")
+  async function connect() {
+    if (!window.ethereum) {
+      setStatus("MetaMask not found");
+      return;
+    }
+
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    await provider.send("eth_requestAccounts", []);
+    const signer = await provider.getSigner();
+
+    const contract = new ethers.Contract(
+      contractAddress,
+      abi,
+      signer
     );
 
-    const result = await contract.verifyUser(userHash);
-    alert(result ? "Affected User ✅" : "Not Affected ❌");
+    setStatus("Connected successfully");
+    console.log(contract);
   }
 
+  useEffect(() => {
+    connect();
+  }, []);
+
   return (
-    <div style={{ textAlign: "center", marginTop: "60px" }}>
-      <h1>Proof of Outage</h1>
-      <button onClick={checkImpact}>Check Impact</button>
+    <div>
+      <h2>NyayaChain – Proof of Outage</h2>
+      <p>{status}</p>
     </div>
   );
 }
